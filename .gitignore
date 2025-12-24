@@ -1,0 +1,18 @@
+# This .gitignore is for the TEMPLATE repository itself
+# When someone uses this template for their project, they should customize this
+
+# macOS
+.DS_Store
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Temporary files
+*.log
+*.tmp
+temp/
+tmp/

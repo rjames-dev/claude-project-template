@@ -57,13 +57,17 @@
 - **API Type**: [REST, GraphQL, tRPC]
 
 #### Database
-- **Type**: [e.g., PostgreSQL, MongoDB, Supabase]
+- **Type**: [e.g., PostgreSQL (recommended), MongoDB, Supabase]
 - **ORM/Query Builder**: [e.g., Prisma, Drizzle, Mongoose]
+- **Local Development**: [Docker Compose (see docker-compose.yml)]
+- **Vector Search**: [pgvector if using AI/embeddings features]
+
+💡 **Tip**: This template includes PostgreSQL + Docker setup. See `postgres-setup.md` for complete guide.
 
 #### Hosting & Infrastructure
 - **Frontend Hosting**: [e.g., Vercel, Netlify, AWS]
 - **Backend Hosting**: [e.g., Vercel, Railway, Render]
-- **Database Hosting**: [e.g., Supabase, PlanetScale, MongoDB Atlas]
+- **Database Hosting**: [e.g., Supabase, Railway, Neon (PostgreSQL), MongoDB Atlas]
 
 #### Authentication
 - **Provider**: [e.g., Clerk, Auth0, Supabase Auth, NextAuth]

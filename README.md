@@ -15,6 +15,10 @@ This template is based on best practices from building dozens of Claude Code pro
 - `changelog.md` - Track project evolution over time
 - `project-status.md` - Current state and next steps
 - `.env.example` - Environment variables template
+- `postgres-setup.md` - PostgreSQL + Docker best practices guide
+
+### Infrastructure Templates
+- `docker-compose.yml` - PostgreSQL Docker setup (with pgvector option)
 
 ### Project Structure (Recommended)
 ```
@@ -119,8 +123,24 @@ with the appropriate tech stack, folder structure, and development guidelines?
 - Generate API keys
 - Configure MCP servers
 
+**PostgreSQL Setup** (Recommended):
+```bash
+# Start PostgreSQL with Docker
+docker-compose up -d
+
+# Install PostgreSQL MCP for Claude Code
+claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
+  --dsn "postgresql://postgres:postgres@localhost:5432/myapp"
+
+# For AI/Vector features, see postgres-setup.md for pgvector configuration
+```
+
+📖 **See `postgres-setup.md` for complete PostgreSQL setup guide**
+
 **Recommended MCP Servers** (based on your stack):
-- **Database**: Install MCP for your database (MongoDB, Supabase, etc.)
+- **PostgreSQL**: `@bytebase/dbhub` (schema development, queries, migrations)
+- **MongoDB**: MongoDB MCP
+- **Supabase**: Supabase MCP
 - **Web Apps**: Playwright or Puppeteer MCP for testing
 - **Deployment**: Vercel MCP (if using Vercel)
 - **Analytics**: Mixpanel MCP (if using analytics)

@@ -453,6 +453,287 @@ Ask Claude:
 
 ---
 
+## Integration with claude-memory
+
+Using [claude-memory](https://github.com/rjames-dev/claude-memory) alongside PostgreSQL MCP provides powerful database development intelligence across sessions and projects.
+
+### What claude-memory Stores for Database Work
+
+**Schema Design Decisions:**
+- Why you chose specific data types
+- Indexing strategies and rationale
+- Normalization vs denormalization tradeoffs
+- Table relationship discussions
+
+**Query Patterns:**
+- Optimized query solutions
+- Performance tuning discussions
+- Join strategies
+- Aggregation patterns
+
+**Migration History:**
+- Why migrations were created
+- Schema evolution reasoning
+- Rollback strategies discussed
+- Breaking changes and migration paths
+
+### Example Workflows
+
+#### Schema Design with Memory
+
+**Scenario:** Designing a user authentication system
+
+```
+Session 1 (Current):
+You: "Design a users table with email authentication"
+Claude: [Uses PostgreSQL MCP to create schema]
+        [Discusses password hashing, email uniqueness, indexes]
+
+Memory: Captures the entire discussion including:
+        - Why bcrypt was chosen
+        - Why email has UNIQUE constraint
+        - Index strategy for login queries
+```
+
+```
+Session 2 (Weeks later):
+You: "Why did we use bcrypt instead of argon2?"
+Claude: search_memory("password hashing bcrypt argon2")
+        → Finds original discussion with full rationale
+
+Result: Instant context without re-reading code or docs
+```
+
+#### Query Optimization with Memory
+
+```
+Past Project: E-commerce site
+Current Project: Blog platform
+
+You: "How did we optimize the product listing queries?"
+Claude: search_memory("product listing query optimization")
+        → Finds past solutions:
+           - Materialized views for counts
+           - Index on (category_id, created_at)
+           - Pagination strategy
+
+You: "Apply that pattern to blog post listings"
+Claude: [Adapts solution to current project]
+```
+
+#### Migration Patterns
+
+```
+You: "Show me how we handled adding a column with default value"
+Claude: search_raw_messages("ALTER TABLE ADD COLUMN DEFAULT")
+        → Returns exact migration code from past projects
+        → Includes discussion about zero-downtime approach
+
+Result: Reusable migration patterns across projects
+```
+
+### Querying Database Decisions
+
+**Common queries you can ask:**
+
+**Schema Decisions:**
+```
+"Why did we use UUID instead of SERIAL for primary keys?"
+"What was our reasoning for the users_sessions relationship?"
+"Show me the discussion about adding the email_verified column"
+```
+
+**Performance Optimization:**
+```
+"How did we fix the slow user dashboard query?"
+"What indexes did we add to improve search performance?"
+"Show me the migration where we added the GIN index"
+```
+
+**Migration Strategies:**
+```
+"How did we handle the breaking schema change last month?"
+"Show me the zero-downtime migration pattern we used"
+"What was the rollback strategy for the payment schema?"
+```
+
+### Database Development Workflow
+
+**Session Start:**
+1. Read `architecture.md` → Current database schema
+2. Query claude-memory if needed → Past schema decisions
+3. Use PostgreSQL MCP → Direct schema inspection
+
+**During Development:**
+```
+# Check current schema
+"Show me the users table schema"  [PostgreSQL MCP]
+
+# Recall past decisions
+"Why did we add the deleted_at column?" [claude-memory]
+
+# Design new feature
+"Add a posts table with tags relationship"  [PostgreSQL MCP + Memory]
+```
+
+**Session End:**
+1. Update `architecture.md` with schema changes
+2. Document migration in project notes
+3. claude-memory auto-captures the discussion (via hooks)
+
+### Token Efficiency for Database Work
+
+**Without claude-memory:**
+```
+You: "Why did we choose this index strategy?"
+Claude:
+  1. Read migration files (~2,000 tokens)
+  2. Read architecture.md (~1,500 tokens)
+  3. Grep for related discussions (~3,000 tokens)
+  Total: ~6,500 tokens
+```
+
+**With claude-memory:**
+```
+You: "Why did we choose this index strategy?"
+Claude: search_memory("index strategy decision")
+  → Finds exact discussion (~1,000 tokens)
+
+Savings: 85% token reduction
+```
+
+### Cross-Project Database Learning
+
+**Leverage patterns across all your projects:**
+
+```
+Current: Building a SaaS app with tenant isolation
+Past: Built multi-tenant e-commerce platform
+
+You: "How did we handle tenant data isolation?"
+Claude: search_memory("tenant isolation schema")
+        → Finds solutions from past project:
+           - Row-level security (RLS) approach
+           - Tenant_id in all tables
+           - Index strategy for tenant queries
+           - Performance considerations
+
+Result: Don't reinvent solutions, apply proven patterns
+```
+
+### Best Practices
+
+**Capture Important Database Discussions:**
+- ✅ Schema design decisions (WHY certain structures)
+- ✅ Index optimization discussions
+- ✅ Query performance tuning sessions
+- ✅ Migration strategies and rollbacks
+- ✅ Data model evolution rationale
+
+**Query Memory For:**
+- ✅ "How did we solve X in past projects?"
+- ✅ "What was our reasoning for Y?"
+- ✅ Reusable migration patterns
+- ✅ Query optimization solutions
+- ✅ Schema evolution strategies
+
+**Update Documentation:**
+- ✅ `architecture.md` → Current schema (WHAT)
+- ✅ claude-memory → Decisions and rationale (WHY)
+- ✅ Migration files → Changes (WHEN, HOW)
+
+### PostgreSQL MCP + claude-memory Examples
+
+**Example 1: Adding a New Table**
+
+```
+You: "I need to add a notifications table"
+
+Claude (uses PostgreSQL MCP):
+  → Shows current schema
+  → Generates CREATE TABLE statement
+  → Discusses relationships with users table
+
+You: "How did we handle notifications in past projects?"
+
+Claude (uses claude-memory):
+  search_memory("notifications table design")
+  → Finds: "Used polymorphic relationships"
+  → Finds: "Added read_at timestamp for read receipts"
+  → Finds: "Indexed on (user_id, created_at) DESC"
+
+Result: Combines current schema + past learnings = better design
+```
+
+**Example 2: Query Optimization**
+
+```
+You: "This query is slow: SELECT * FROM posts WHERE ..."
+
+Claude (uses PostgreSQL MCP):
+  → Analyzes current schema and indexes
+  → Runs EXPLAIN ANALYZE
+  → Suggests index additions
+
+You: "Have we solved similar slow query issues before?"
+
+Claude (uses claude-memory):
+  search_memory("slow query optimization posts")
+  → Finds past solution: Partial index strategy
+  → Shows exact index creation command
+  → Explains performance impact
+
+Result: Faster resolution using proven techniques
+```
+
+### Setup for Database + Memory Workflow
+
+**1. Install both systems:**
+```bash
+# PostgreSQL MCP (database operations)
+claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
+  --dsn "postgresql://postgres:postgres@localhost:5432/myapp"
+
+# claude-memory (conversation persistence)
+# See: https://github.com/rjames-dev/claude-memory#quick-start
+```
+
+**2. Configure auto-capture:**
+
+`.claude/settings.json`:
+```json
+{
+  "hooks": {
+    "preCompact": "~/.claude/hooks/claude-memory-capture.sh"
+  }
+}
+```
+
+**3. Add to project's `claude.md`:**
+```markdown
+## Database
+
+PostgreSQL via Docker (port 5432)
+Schema documented in architecture.md
+
+**MCP Tools:**
+- PostgreSQL MCP - schema development, queries, migrations
+- claude-memory - query past database decisions and patterns
+
+**Common queries:**
+- "Show database schema" (MCP)
+- "Why did we use X approach?" (memory)
+- "How did we optimize Y query?" (memory)
+```
+
+### Learn More
+
+- **claude-memory**: https://github.com/rjames-dev/claude-memory
+- **PostgreSQL MCP**: `@bytebase/dbhub`
+- **SQL Tutorial**: [claude-memory/tutorials/sql-query-with-llm-formatting.md](https://github.com/rjames-dev/claude-memory/blob/main/tutorials/sql-query-with-llm-formatting.md)
+
+---
+
 ## Resources
 
 ### PostgreSQL Documentation

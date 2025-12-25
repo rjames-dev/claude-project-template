@@ -788,12 +788,28 @@ This automatically captures conversations to claude-memory before context compac
 
 ## MCP Servers Reference
 
-### Recommended by Tech Stack
+### Essential MCP Servers
+
+**🧠 Development Intelligence** (Recommended for all projects):
+- **claude-memory**: Conversation history and decision search
+  - Installation: https://github.com/rjames-dev/claude-memory
+  - What it does: Persistent memory across sessions, searchable history, 89% token reduction
+  - When to use: Every project - captures context, decisions, and code discussions
+  ```bash
+  # See installation guide at:
+  # https://github.com/rjames-dev/claude-memory#quick-start
+  ```
+
+### By Tech Stack
 
 **Database**:
+- **PostgreSQL**: `@bytebase/dbhub`
+  ```bash
+  claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
+    --dsn "postgresql://postgres:postgres@localhost:5432/myapp"
+  ```
 - MongoDB: `@modelcontextprotocol/server-mongodb`
 - Supabase: Supabase MCP
-- PostgreSQL: PostgreSQL MCP
 
 **Web Development**:
 - Playwright: Playwright MCP (browser testing)
@@ -809,11 +825,59 @@ This automatically captures conversations to claude-memory before context compac
 - Linear: Linear MCP
 - GitHub: GitHub MCP
 
-Install with:
+### Recommended Combinations
+
+**Full Stack Web App:**
 ```bash
-# Follow docs for specific MCP server
-# Usually just a one-line install command
+# Database operations
+claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
+  --dsn "postgresql://postgres:postgres@localhost:5432/myapp"
+
+# Conversation persistence (install separately)
+# See: https://github.com/rjames-dev/claude-memory
+
+# Browser testing
+claude mcp add playwright
 ```
+
+**Data-Intensive Project:**
+```bash
+# PostgreSQL MCP + claude-memory
+# Combine schema development with decision history
+# See postgres-setup.md for complete guide
+```
+
+### MCP Server Comparison
+
+| Server | Purpose | When to Use | Token Impact |
+|--------|---------|-------------|--------------|
+| **claude-memory** | Historical context | All projects | 75-89% reduction |
+| **PostgreSQL MCP** | Database development | DB-backed apps | Direct operations |
+| **Playwright MCP** | Browser testing | Web apps | Automated testing |
+| **GitHub MCP** | Repository operations | Open source | Issue/PR management |
+
+### Installation Tips
+
+**General pattern:**
+```bash
+# Most MCP servers follow this pattern:
+claude mcp add --transport stdio <name> -- npx -y <package> [options]
+
+# Examples:
+claude mcp add --transport stdio db -- npx -y @bytebase/dbhub --dsn "..."
+claude mcp add playwright
+```
+
+**Verify installation:**
+```bash
+claude mcp list
+```
+
+### Learning More
+
+- **MCP Documentation**: https://github.com/modelcontextprotocol/servers
+- **claude-memory Setup**: https://github.com/rjames-dev/claude-memory
+- **PostgreSQL Integration**: See `postgres-setup.md`
 
 ---
 

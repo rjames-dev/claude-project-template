@@ -23,6 +23,11 @@ This template is based on best practices from building dozens of Claude Code pro
 ### Project Structure (Recommended)
 ```
 your-project/
+├── .claude/               # Claude Code configuration (optional but recommended)
+│   ├── CLAUDE.md         # Auto-loaded context (alternative to root claude.md)
+│   ├── commands/         # Custom slash commands
+│   │   └── custom-cmd.md
+│   └── settings.json     # File access rules, hooks config, security
 ├── docs/
 │   ├── project-spec.md
 │   ├── architecture.md
@@ -31,7 +36,7 @@ your-project/
 │   └── features/          # Optional feature-specific docs
 │       ├── feature-1.md
 │       └── feature-2.md
-├── claude.md              # Root level - always in context
+├── claude.md              # Root level (or use .claude/CLAUDE.md)
 ├── .env.example
 ├── .env                   # Your actual env file (gitignored)
 └── [your code here]
@@ -300,6 +305,484 @@ This template is a starting point. Customize it based on:
 - Add testing documentation
 - Add deployment guides
 - Add contributing guidelines (for teams)
+
+---
+
+## Integration with claude-memory
+
+This template works powerfully alongside [claude-memory](https://github.com/rjames-dev/claude-memory) to provide complete project intelligence across sessions.
+
+### What claude-memory Adds
+
+**Template provides (current project):**
+- ✅ Current project structure and status (`claude.md`, `project-status.md`)
+- ✅ What we're building and how (`project-spec.md`, `architecture.md`)
+- ✅ Session-to-session continuity
+
+**claude-memory provides (historical knowledge):**
+- ✅ Full conversation history with searchable content
+- ✅ Implementation details and decision rationale
+- ✅ Cross-project knowledge retrieval
+- ✅ Code snippets and tool results from past sessions
+- ✅ Query-able development timeline
+
+**Together = Complete Development Context:**
+```
+Template Docs          claude-memory         Result
+━━━━━━━━━━━━━━━━      ━━━━━━━━━━━━━━━      ━━━━━━━━━━━━━━━━
+"Current state"    +   "Why we did this"  =  Full context
+"What to build"    +   "How we solved X"  =  Informed decisions
+"Where we are"     +   "Past discussions" =  No context loss
+```
+
+### Setup
+
+**1. Install claude-memory:**
+```bash
+# Clone and set up claude-memory
+cd ~/Code  # Or your preferred location
+git clone https://github.com/rjames-dev/claude-memory.git
+cd claude-memory
+
+# Follow installation instructions
+# See: https://github.com/rjames-dev/claude-memory#quick-start
+```
+
+**2. Add to your project's `claude.md`:**
+```markdown
+## Memory System
+
+This project uses [claude-memory](https://github.com/rjames-dev/claude-memory)
+for conversation persistence and historical knowledge retrieval.
+
+**Query past decisions:**
+- "What did we discuss about authentication?"
+- "How did we solve the rate limiting issue?"
+- "Show me the code we wrote for email validation"
+
+**MCP Tools available:**
+- `search_memory` - High-level context search
+- `search_raw_messages` - Find exact code and discussions
+- `get_timeline` - View project timeline
+- `get_snapshot` - Retrieve specific session details
+```
+
+### Daily Workflow with claude-memory
+
+**Session Start:**
+1. ✅ Read `project-status.md` → Where you left off
+2. ✅ Read `claude.md` → Current project context
+3. ✅ Query claude-memory if needed → Past decisions and rationale
+4. ✅ Start building with full context
+
+**During Session:**
+- Use template docs for current architecture
+- Query claude-memory for "how did we solve X?"
+- Update `architecture.md` when system changes
+- Test and iterate
+
+**Session End:**
+1. ✅ Update `project-status.md` with progress and next steps
+2. ✅ Commit changes to git
+3. ✅ Let claude-memory auto-capture (via PreCompact hook)
+   - OR manually: `/mem-capture` for important sessions
+
+### Example Queries
+
+**Using the Template:**
+```
+Claude: "What's our current architecture?"
+→ Reads architecture.md (current state)
+
+Claude: "What should I work on next?"
+→ Reads project-status.md (session continuity)
+```
+
+**Using claude-memory:**
+```
+You: "Why did we choose PostgreSQL over MongoDB?"
+Claude: search_memory("database choice PostgreSQL MongoDB")
+→ Finds discussion with full rationale
+
+You: "Show me the exact SQL query we used for user stats"
+Claude: search_raw_messages("SELECT users stats")
+→ Returns the exact code snippet
+
+You: "What work have we done in the last two weeks?"
+Claude: get_timeline(project_path="Code/myproject", limit=10)
+→ Shows chronological snapshot history
+```
+
+### Token Efficiency Benefits
+
+**Without claude-memory:**
+```
+You: "How did we implement rate limiting?"
+Claude:
+  1. Grep files for "rate limit" (~2,000 tokens)
+  2. Read 3-4 files (~8,000 tokens)
+  3. Search more (~3,000 tokens)
+  Total: ~13,000 tokens
+```
+
+**With claude-memory:**
+```
+You: "How did we implement rate limiting?"
+Claude: search_raw_messages("rate limiting implementation")
+  → Finds exact conversation with code (~1,500 tokens)
+  Total: ~1,500 tokens
+
+Savings: 89% reduction
+```
+
+### When to Use Each System
+
+| Need | Use | Why |
+|------|-----|-----|
+| Current architecture | `architecture.md` | Up-to-date system design |
+| Where we left off | `project-status.md` | Last session context |
+| Project goals | `project-spec.md` | Requirements and milestones |
+| Why we made decision X | `search_memory()` | Historical rationale |
+| Exact code snippet | `search_raw_messages()` | Precise retrieval |
+| Project timeline | `get_timeline()` | Historical progression |
+
+### Best Practices
+
+**Document in Template:**
+- ✅ Current state (what IS)
+- ✅ Plans (what WILL BE)
+- ✅ Architecture (how it WORKS)
+
+**Capture in claude-memory:**
+- ✅ Decisions and rationale (WHY)
+- ✅ Implementation discussions (HOW we built it)
+- ✅ Problem-solving conversations (debugging, optimization)
+- ✅ Code snippets and exact solutions
+
+**Update Frequency:**
+```
+High →  project-status.md (every session)
+        claude-memory captures (auto via hooks)
+
+Med  →  architecture.md (major changes)
+        changelog.md (releases, features)
+
+Low  →  project-spec.md (requirements change)
+        claude.md (architecture shifts)
+```
+
+### Advanced: Cross-Project Learning
+
+claude-memory enables learning across ALL your projects:
+
+```
+Current project: E-commerce site
+Past project: SaaS dashboard
+
+You: "How did we handle Stripe webhooks in past projects?"
+Claude: search_memory("Stripe webhooks implementation")
+→ Finds solutions from past projects
+→ Apply learnings to current project
+
+Result: Don't repeat work, leverage past solutions
+```
+
+### Setup Checklist
+
+- [ ] Install claude-memory system
+- [ ] Configure auto-capture hooks (PreCompact/PostCompact)
+- [ ] Add memory system section to your `claude.md`
+- [ ] Test queries: `search_memory("test")`
+- [ ] Verify captures appear in timeline: `get_timeline()`
+- [ ] Update `project-status.md` to mention memory system usage
+
+### Learn More
+
+- **claude-memory Setup:** https://github.com/rjames-dev/claude-memory
+- **SQL Query Tutorial:** [claude-memory/tutorials/sql-query-with-llm-formatting.md](https://github.com/rjames-dev/claude-memory/blob/main/tutorials/sql-query-with-llm-formatting.md)
+- **Token Efficiency:** See Phase 8 documentation (89% token reduction)
+
+---
+
+## .claude/ Directory Configuration
+
+The `.claude/` directory provides advanced Claude Code configuration for your project. While optional, it's highly recommended for professional projects.
+
+### Directory Structure
+
+```
+your-project/
+├── .claude/
+│   ├── CLAUDE.md          # Auto-loaded project context
+│   ├── commands/          # Custom slash commands
+│   │   ├── deploy.md     # Example: /deploy command
+│   │   └── test-db.md    # Example: /test-db command
+│   └── settings.json      # Security, hooks, file access
+```
+
+### Files Explained
+
+#### `CLAUDE.md` (Auto-loaded Context)
+
+**Purpose:** Project context that Claude automatically loads at session start.
+
+**vs. root `claude.md`:**
+- `.claude/CLAUDE.md` → Auto-loaded by Claude Code (recommended)
+- `claude.md` (root) → Requires manual reference
+
+**What to include:**
+```markdown
+# Project Name
+
+## Tech Stack
+- Framework: Next.js 14
+- Database: PostgreSQL (via Docker)
+- ORM: Prisma
+- Auth: NextAuth.js
+
+## Folder Structure
+src/
+├── app/       # Next.js app router
+├── components/ # React components
+└── lib/       # Utilities, db, auth
+
+## Code Style
+- TypeScript strict mode
+- Functional components only
+- Tailwind for styling
+
+## Key Commands
+- Dev: npm run dev
+- Build: npm run build
+- DB migrate: npm run db:migrate
+```
+
+**Best practices:**
+- ✅ Keep it concise (1-2 pages max)
+- ✅ Update after major architectural changes
+- ✅ Link to detailed docs (don't duplicate)
+- ❌ Don't bloat with implementation details
+
+#### `commands/` (Custom Slash Commands)
+
+**Purpose:** Create project-specific slash commands for common tasks.
+
+**Example: `/deploy` command** (`commands/deploy.md`):
+````markdown
+**Description:**
+Deploy the application to production
+
+**Prerequisites:**
+- Environment variables configured
+- Tests passing
+- Clean git state
+
+**Execute:**
+```bash
+npm run build && npm run deploy:prod
+```
+
+**Post-deployment:**
+- Verify deployment at https://myapp.com
+- Check error logs
+- Notify team
+````
+
+**Example: `/test-db` command** (`commands/test-db.md`):
+````markdown
+**Description:**
+Test database connection and run migrations
+
+**Execute:**
+```bash
+docker-compose up -d db
+npm run db:migrate
+npm run db:seed
+npm test -- db.test.ts
+```
+````
+
+**Installation:**
+```bash
+# Commands in .claude/commands/ are automatically available
+# Use them with: /deploy, /test-db, etc.
+```
+
+#### `settings.json` (Security & Configuration)
+
+**Purpose:** Control file access, hooks, and security settings.
+
+**Example configuration:**
+```json
+{
+  "allowedFileExtensions": [".ts", ".tsx", ".js", ".json", ".md"],
+  "blockedPaths": [
+    ".env",
+    ".env.local",
+    "node_modules/",
+    "secrets/"
+  ],
+  "hooks": {
+    "preCompact": "~/.claude/hooks/auto-capture.sh",
+    "postCompact": null
+  },
+  "fileAccessRules": {
+    "deny": {
+      "read": [".env", ".env.*", "*.key", "*.pem"],
+      "write": ["package-lock.json", "pnpm-lock.yaml"]
+    }
+  }
+}
+```
+
+**Key settings:**
+
+**File Access Control:**
+```json
+{
+  "fileAccessRules": {
+    "deny": {
+      "read": [".env", "secrets/*"],    // Prevent reading secrets
+      "write": ["package-lock.json"]    // Prevent accidental overwrites
+    }
+  }
+}
+```
+
+**Hooks Integration:**
+```json
+{
+  "hooks": {
+    "preCompact": "~/.claude/hooks/auto-capture.sh",  // claude-memory auto-capture
+    "postCompact": null
+  }
+}
+```
+
+**Security patterns:**
+- Deny read: `.env`, `.env.*`, `*.key`, `*.pem`, `secrets/`
+- Deny write: Lock files, critical configs
+- Allow only necessary file types
+
+### When to Use .claude/
+
+**Use `.claude/` directory when:**
+- ✅ You have project-specific commands to create
+- ✅ You need file access restrictions
+- ✅ You want auto-loaded context (CLAUDE.md)
+- ✅ You use hooks (claude-memory integration)
+- ✅ You have security requirements
+
+**Skip `.claude/` if:**
+- ❌ Simple project with minimal config needs
+- ❌ You prefer root-level `claude.md` (manual reference)
+
+### Setup Example
+
+**Create .claude/ structure:**
+```bash
+cd your-project
+
+# Create directory structure
+mkdir -p .claude/commands
+
+# Create auto-loaded context
+cat > .claude/CLAUDE.md << 'EOF'
+# My Project
+
+## Tech Stack
+- Next.js 14 + TypeScript
+- PostgreSQL + Prisma
+- Tailwind CSS
+
+## Key Commands
+- Dev: npm run dev
+- Test: npm test
+- Build: npm run build
+EOF
+
+# Create security settings
+cat > .claude/settings.json << 'EOF'
+{
+  "fileAccessRules": {
+    "deny": {
+      "read": [".env", ".env.*", "*.key"],
+      "write": ["package-lock.json"]
+    }
+  }
+}
+EOF
+
+# Create custom deploy command
+cat > .claude/commands/deploy.md << 'EOF'
+**Description:** Deploy to production
+
+**Execute:**
+```bash
+npm run build && npm run deploy:prod
+```
+EOF
+```
+
+### Integration with claude-memory
+
+**Hooks configuration for auto-capture:**
+
+`.claude/settings.json`:
+```json
+{
+  "hooks": {
+    "preCompact": "~/.claude/hooks/claude-memory-capture.sh"
+  },
+  "fileAccessRules": {
+    "deny": {
+      "read": [".env", ".env.*"]
+    }
+  }
+}
+```
+
+This automatically captures conversations to claude-memory before context compaction.
+
+### Best Practices
+
+**CLAUDE.md:**
+- Keep concise (1-2 pages)
+- Update with architecture changes
+- Link to detailed docs
+
+**commands/:**
+- Create for repetitive tasks
+- Include prerequisites
+- Test commands before committing
+
+**settings.json:**
+- Always deny `.env` file access
+- Protect lock files from writes
+- Configure hooks for claude-memory
+
+### Example Projects
+
+**Web App (.claude/ structure):**
+```
+.claude/
+├── CLAUDE.md              # Next.js + Prisma context
+├── commands/
+│   ├── migrate.md        # Database migrations
+│   ├── deploy.md         # Production deployment
+│   └── test-e2e.md       # End-to-end tests
+└── settings.json         # Security rules + hooks
+```
+
+**CLI Tool (.claude/ structure):**
+```
+.claude/
+├── CLAUDE.md              # CLI architecture
+├── commands/
+│   ├── build.md          # Build for all platforms
+│   └── publish.md        # Publish to npm
+└── settings.json         # Minimal config
+```
 
 ---
 
